@@ -39,6 +39,10 @@ dev = [
     "ruff>=0.8.0",
 ]
 
+[project.scripts]
+inference-capacity-planner = "inference_capacity_planner.cli:main"
+icp = "inference_capacity_planner.cli:main"
+
 [project.urls]
 Repository = "https://github.com/v-hemish/inference-capacity-planner"
 Issues = "https://github.com/v-hemish/inference-capacity-planner/issues"
