@@ -120,3 +120,25 @@ def test_cli_validation_error_exit_code(capsys: pytest.CaptureFixture[str]) -> N
     rc2 = main(["estimate", "--model", "llama-3.1-8b", "--gpu", "rtx-4090", "--vram-gib", "24"])
     assert rc2 == 2
     assert "not both" in capsys.readouterr().err
+
+    rc3 = main(["estimate", "--model", "llama-3.1-8b", "--layers", "40", "--gpu", "rtx-4090"])
+    assert rc3 == 2
+    assert "Cannot combine --model" in capsys.readouterr().err
+
+    rc4 = main(
+        [
+            "estimate",
+            "--model",
+            "llama-3.1-8b",
+            "--vram-gb",
+            "24",
+            "--weight-precision",
+            "awq",
+            "--format",
+            "json",
+        ]
+    )
+    assert rc4 == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["hardware"]["gpu_total_vram"]["gb"] == pytest.approx(24.0)
+    assert payload["hardware"]["gpu_total_vram"]["gib"] < 24.0
