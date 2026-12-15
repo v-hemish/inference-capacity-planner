@@ -1,5 +1,13 @@
 """Lightweight, CPU-only LLM inference memory and GPU capacity planner."""
 
+from inference_capacity_planner.capacity import (
+    CapacityEstimate,
+    RuntimeOverheadBreakdown,
+    RuntimeOverheadConfig,
+    compute_runtime_overhead,
+    estimate_capacity,
+)
+from inference_capacity_planner.hardware import GPUSpec
 from inference_capacity_planner.kv_cache import (
     KV_CACHE_DTYPES,
     KVCacheEstimate,
@@ -34,12 +42,18 @@ __all__ = [
     "KV_CACHE_DTYPES",
     "WEIGHT_PRECISIONS",
     "AttentionType",
+    "CapacityEstimate",
+    "GPUSpec",
     "KVCacheEstimate",
     "MemorySize",
     "ModelSpec",
+    "RuntimeOverheadBreakdown",
+    "RuntimeOverheadConfig",
     "WeightMemoryEstimate",
     "WeightPrecisionSpec",
     "__version__",
+    "compute_runtime_overhead",
+    "estimate_capacity",
     "estimate_kv_cache_memory",
     "estimate_weight_memory",
     "gb_to_bytes",
