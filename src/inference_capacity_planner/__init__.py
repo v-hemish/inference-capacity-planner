@@ -30,6 +30,11 @@ from inference_capacity_planner.formatting import (
     models_to_dict,
 )
 from inference_capacity_planner.hardware import GPUSpec
+from inference_capacity_planner.hf_config import (
+    UnsupportedArchitectureError,
+    load_model_spec_from_hf_config,
+    load_model_spec_from_hf_dict,
+)
 from inference_capacity_planner.kv_cache import (
     KV_CACHE_DTYPES,
     KVCacheEstimate,
@@ -91,6 +96,7 @@ __all__ = [
     "RuntimeOverheadConfig",
     "TensorParallelCapacityEstimate",
     "TensorParallelConfig",
+    "UnsupportedArchitectureError",
     "WeightMemoryEstimate",
     "WeightPrecisionSpec",
     "__version__",
@@ -116,6 +122,8 @@ __all__ = [
     "gpus_to_dict",
     "list_gpus",
     "list_models",
+    "load_model_spec_from_hf_config",
+    "load_model_spec_from_hf_dict",
     "max_concurrency_to_dict",
     "max_context_to_dict",
     "models_to_dict",

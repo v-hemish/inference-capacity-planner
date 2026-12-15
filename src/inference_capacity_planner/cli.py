@@ -23,6 +23,7 @@ from inference_capacity_planner.formatting import (
     models_to_dict,
 )
 from inference_capacity_planner.hardware import GPUSpec
+from inference_capacity_planner.hf_config import load_model_spec_from_hf_config
 from inference_capacity_planner.kv_cache import KV_CACHE_DTYPES
 from inference_capacity_planner.models import ModelSpec
 from inference_capacity_planner.parallelism import (
@@ -46,6 +47,12 @@ def _add_model_gpu_and_precision_args(parser: argparse.ArgumentParser) -> None:
         type=str,
         default=None,
         help="Built-in model name (see `list-models`).",
+    )
+    model_group.add_argument(
+        "--model-config",
+        type=str,
+        default=None,
+        help="Path to a local Hugging Face config.json file (offline, no downloads).",
     )
     model_group.add_argument(
         "--params-b",
@@ -273,8 +280,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _resolve_model(args: argparse.Namespace) -> ModelSpec:
+    if args.model is not None and args.model_config is not None:
+        raise ValueError("Specify either --model or --model-config, not both.")
     if args.model is not None:
         return get_model(args.model)
+    if args.model_config is not None:
+        explicit_params = (
+            round(args.params_b * 1_000_000_000) if args.params_b is not None else None
+        )
+        return load_model_spec_from_hf_config(args.model_config, num_parameters=explicit_params)
 
     required = {
         "--params-b": args.params_b,
@@ -499,7 +513,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             return 0
 
-    except (ValueError, KeyError) as exc:
+    except (ValueError, KeyError, FileNotFoundError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
