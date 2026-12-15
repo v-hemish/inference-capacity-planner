@@ -7,6 +7,15 @@ from inference_capacity_planner.capacity import (
     compute_runtime_overhead,
     estimate_capacity,
 )
+from inference_capacity_planner.catalog import (
+    GPU_ALIASES,
+    GPU_CATALOG,
+    MODEL_CATALOG,
+    get_gpu,
+    get_model,
+    list_gpus,
+    list_models,
+)
 from inference_capacity_planner.hardware import GPUSpec
 from inference_capacity_planner.kv_cache import (
     KV_CACHE_DTYPES,
@@ -52,7 +61,10 @@ __all__ = [
     "BYTES_PER_GIB",
     "BYTES_PER_MB",
     "BYTES_PER_MIB",
+    "GPU_ALIASES",
+    "GPU_CATALOG",
     "KV_CACHE_DTYPES",
+    "MODEL_CATALOG",
     "WEIGHT_PRECISIONS",
     "AttentionType",
     "CapacityEstimate",
@@ -78,7 +90,11 @@ __all__ = [
     "estimate_tp_max_concurrency",
     "estimate_weight_memory",
     "gb_to_bytes",
+    "get_gpu",
+    "get_model",
     "gib_to_bytes",
+    "list_gpus",
+    "list_models",
     "resolve_kv_cache_bytes_per_element",
     "resolve_kv_sharding",
     "resolve_weight_precision",
