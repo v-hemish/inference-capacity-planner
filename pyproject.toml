@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "inference-capacity-planner"
+version = "0.1.0"
+description = "Lightweight, CPU-only CLI for estimating LLM inference memory requirements and approximate GPU capacity"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Hemish Veeraboina", email = "85383455+v-hemish@users.noreply.github.com" },
+]
+keywords = [
+    "llm",
+    "llm-inference",
+    "kv-cache",
+    "gpu",
+    "capacity-planning",
+    "ai-infrastructure",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+
+[project.urls]
+Repository = "https://github.com/v-hemish/inference-capacity-planner"
+Issues = "https://github.com/v-hemish/inference-capacity-planner/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/inference_capacity_planner"]
