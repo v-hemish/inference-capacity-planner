@@ -1,5 +1,11 @@
 """Lightweight, CPU-only LLM inference memory and GPU capacity planner."""
 
+from inference_capacity_planner.kv_cache import (
+    KV_CACHE_DTYPES,
+    KVCacheEstimate,
+    estimate_kv_cache_memory,
+    resolve_kv_cache_bytes_per_element,
+)
 from inference_capacity_planner.models import AttentionType, ModelSpec
 from inference_capacity_planner.units import (
     BYTES_PER_GB,
@@ -25,15 +31,19 @@ __all__ = [
     "BYTES_PER_GIB",
     "BYTES_PER_MB",
     "BYTES_PER_MIB",
+    "KV_CACHE_DTYPES",
     "WEIGHT_PRECISIONS",
     "AttentionType",
+    "KVCacheEstimate",
     "MemorySize",
     "ModelSpec",
     "WeightMemoryEstimate",
     "WeightPrecisionSpec",
     "__version__",
+    "estimate_kv_cache_memory",
     "estimate_weight_memory",
     "gb_to_bytes",
     "gib_to_bytes",
+    "resolve_kv_cache_bytes_per_element",
     "resolve_weight_precision",
 ]
