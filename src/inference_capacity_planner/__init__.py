@@ -15,6 +15,12 @@ from inference_capacity_planner.kv_cache import (
     resolve_kv_cache_bytes_per_element,
 )
 from inference_capacity_planner.models import AttentionType, ModelSpec
+from inference_capacity_planner.solvers import (
+    MaxConcurrencyResult,
+    MaxContextResult,
+    estimate_max_concurrency,
+    estimate_max_context_length,
+)
 from inference_capacity_planner.units import (
     BYTES_PER_GB,
     BYTES_PER_GIB,
@@ -45,6 +51,8 @@ __all__ = [
     "CapacityEstimate",
     "GPUSpec",
     "KVCacheEstimate",
+    "MaxConcurrencyResult",
+    "MaxContextResult",
     "MemorySize",
     "ModelSpec",
     "RuntimeOverheadBreakdown",
@@ -55,6 +63,8 @@ __all__ = [
     "compute_runtime_overhead",
     "estimate_capacity",
     "estimate_kv_cache_memory",
+    "estimate_max_concurrency",
+    "estimate_max_context_length",
     "estimate_weight_memory",
     "gb_to_bytes",
     "gib_to_bytes",
