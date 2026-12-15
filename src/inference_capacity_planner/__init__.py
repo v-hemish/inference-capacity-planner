@@ -49,6 +49,12 @@ from inference_capacity_planner.parallelism import (
     estimate_tp_max_concurrency,
     resolve_kv_sharding,
 )
+from inference_capacity_planner.scenarios import (
+    ScenarioComparisonRow,
+    compare_scenarios,
+    comparison_to_dict,
+    format_comparison_human,
+)
 from inference_capacity_planner.solvers import (
     MaxConcurrencyResult,
     MaxContextResult,
@@ -94,6 +100,7 @@ __all__ = [
     "ModelSpec",
     "RuntimeOverheadBreakdown",
     "RuntimeOverheadConfig",
+    "ScenarioComparisonRow",
     "TensorParallelCapacityEstimate",
     "TensorParallelConfig",
     "UnsupportedArchitectureError",
@@ -101,6 +108,8 @@ __all__ = [
     "WeightPrecisionSpec",
     "__version__",
     "capacity_to_dict",
+    "compare_scenarios",
+    "comparison_to_dict",
     "compute_runtime_overhead",
     "dumps_json",
     "estimate_capacity",
@@ -111,6 +120,7 @@ __all__ = [
     "estimate_tp_max_concurrency",
     "estimate_weight_memory",
     "format_capacity_human",
+    "format_comparison_human",
     "format_gpus_human",
     "format_max_concurrency_human",
     "format_max_context_human",

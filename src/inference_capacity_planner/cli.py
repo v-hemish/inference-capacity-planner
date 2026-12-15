@@ -31,6 +31,11 @@ from inference_capacity_planner.parallelism import (
     estimate_tensor_parallel_capacity,
     estimate_tp_max_concurrency,
 )
+from inference_capacity_planner.scenarios import (
+    compare_scenarios,
+    comparison_to_dict,
+    format_comparison_human,
+)
 from inference_capacity_planner.solvers import (
     MaxConcurrencyResult,
     estimate_max_concurrency,
@@ -274,6 +279,42 @@ def build_parser() -> argparse.ArgumentParser:
         help="Do not cap result to model max_position_embeddings.",
     )
 
+    # compare
+    cmp = subparsers.add_parser(
+        "compare",
+        help="Compare a model across multiple GPUs and weight precisions side-by-side.",
+    )
+    cmp.add_argument("--model", type=str, required=True, help="Built-in model name.")
+    cmp.add_argument(
+        "--gpus",
+        type=str,
+        default="rtx-5070-ti,rtx-4090,a100-80gb-sxm,h100-80gb-sxm",
+        help="Comma-separated GPU names/aliases.",
+    )
+    cmp.add_argument(
+        "--precisions",
+        type=str,
+        default="bf16,fp8,awq",
+        help="Comma-separated weight precision presets.",
+    )
+    cmp.add_argument("--seq-len", type=int, default=4096, help="Sequence length (default: 4096).")
+    cmp.add_argument("--batch-size", type=int, default=1, help="Batch size (default: 1).")
+    cmp.add_argument(
+        "--kv-cache-dtype",
+        type=str,
+        default="bf16",
+        choices=sorted(KV_CACHE_DTYPES),
+        help="KV cache dtype (default: bf16).",
+    )
+    cmp.add_argument("--tp-size", type=int, default=1, help="Tensor parallelism degree.")
+    cmp.add_argument(
+        "--gpu-memory-utilization",
+        type=float,
+        default=0.90,
+        help="Usable VRAM fraction cap (default: 0.90).",
+    )
+    cmp.add_argument("--format", dest="output_format", choices=["human", "json"], default="human")
+
     # list-models
     lm = subparsers.add_parser("list-models", help="List built-in verified LLM specifications.")
     lm.add_argument("--format", dest="output_format", choices=["human", "json"], default="human")
@@ -393,6 +434,27 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(dumps_json(gpus_to_dict(gpus)))
             else:
                 print(format_gpus_human(gpus))
+            return 0
+
+        if args.command == "compare":
+            model = get_model(args.model)
+            gpu_specs = [get_gpu(name) for name in args.gpus.split(",") if name.strip()]
+            prec_list = [p.strip() for p in args.precisions.split(",") if p.strip()]
+            overhead = RuntimeOverheadConfig(gpu_memory_utilization=args.gpu_memory_utilization)
+            rows = compare_scenarios(
+                model,
+                gpu_specs,
+                prec_list,
+                sequence_length=args.seq_len,
+                batch_size=args.batch_size,
+                kv_cache_dtype=args.kv_cache_dtype,
+                tp_size=args.tp_size,
+                overhead_config=overhead,
+            )
+            if args.output_format == "json":
+                print(dumps_json(comparison_to_dict(rows)))
+            else:
+                print(format_comparison_human(rows))
             return 0
 
         model = _resolve_model(args)
