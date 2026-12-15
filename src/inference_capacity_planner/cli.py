@@ -92,7 +92,13 @@ def _add_model_gpu_and_precision_args(parser: argparse.ArgumentParser) -> None:
         "--vram-gib",
         type=float,
         default=None,
-        help="Custom GPU VRAM capacity in binary GiB.",
+        help="Custom GPU VRAM capacity in binary GiB (2^30 bytes).",
+    )
+    hw_group.add_argument(
+        "--vram-gb",
+        type=float,
+        default=None,
+        help="Custom GPU VRAM capacity in decimal GB (10^9 bytes).",
     )
 
     prec_group = parser.add_argument_group("Precision & KV Cache")
@@ -282,7 +288,21 @@ def build_parser() -> argparse.ArgumentParser:
 def _resolve_model(args: argparse.Namespace) -> ModelSpec:
     if args.model is not None and args.model_config is not None:
         raise ValueError("Specify either --model or --model-config, not both.")
+    custom_arch_flags = {
+        "--params-b": args.params_b,
+        "--layers": args.layers,
+        "--attention-heads": args.attention_heads,
+        "--kv-heads": args.kv_heads,
+        "--hidden-size": args.hidden_size,
+        "--head-dim": args.head_dim,
+    }
     if args.model is not None:
+        supplied = [flag for flag, val in custom_arch_flags.items() if val is not None]
+        if supplied:
+            raise ValueError(
+                "Cannot combine --model with custom architecture override flag(s): "
+                + ", ".join(supplied)
+            )
         return get_model(args.model)
     if args.model_config is not None:
         explicit_params = (
@@ -315,13 +335,32 @@ def _resolve_model(args: argparse.Namespace) -> ModelSpec:
 
 
 def _resolve_gpu(args: argparse.Namespace) -> GPUSpec:
-    if args.gpu is not None and args.vram_gib is not None:
-        raise ValueError("Specify either --gpu or --vram-gib, not both.")
+    chosen = [
+        flag
+        for flag, val in (
+            ("--gpu", args.gpu),
+            ("--vram-gib", args.vram_gib),
+            ("--vram-gb", args.vram_gb),
+        )
+        if val is not None
+    ]
+    if len(chosen) > 1:
+        raise ValueError(f"Specify only one GPU VRAM source, not both: {', '.join(chosen)}.")
     if args.gpu is not None:
         return get_gpu(args.gpu)
     if args.vram_gib is not None:
-        return GPUSpec.from_vram(name=f"custom-{args.vram_gib:g}gib", vram_amount=args.vram_gib)
-    raise ValueError("Provide either --gpu <name> or --vram-gib <GiB>.")
+        return GPUSpec.from_vram(
+            name=f"custom-{args.vram_gib:g}gib",
+            vram_amount=args.vram_gib,
+            unit="gib",
+        )
+    if args.vram_gb is not None:
+        return GPUSpec.from_vram(
+            name=f"custom-{args.vram_gb:g}gb",
+            vram_amount=args.vram_gb,
+            unit="gb",
+        )
+    raise ValueError("Provide one of --gpu <name>, --vram-gib <GiB>, or --vram-gb <GB>.")
 
 
 def _resolve_overhead(args: argparse.Namespace) -> RuntimeOverheadConfig:
