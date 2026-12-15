@@ -15,6 +15,13 @@ from inference_capacity_planner.kv_cache import (
     resolve_kv_cache_bytes_per_element,
 )
 from inference_capacity_planner.models import AttentionType, ModelSpec
+from inference_capacity_planner.parallelism import (
+    TensorParallelCapacityEstimate,
+    TensorParallelConfig,
+    estimate_tensor_parallel_capacity,
+    estimate_tp_max_concurrency,
+    resolve_kv_sharding,
+)
 from inference_capacity_planner.solvers import (
     MaxConcurrencyResult,
     MaxContextResult,
@@ -57,6 +64,8 @@ __all__ = [
     "ModelSpec",
     "RuntimeOverheadBreakdown",
     "RuntimeOverheadConfig",
+    "TensorParallelCapacityEstimate",
+    "TensorParallelConfig",
     "WeightMemoryEstimate",
     "WeightPrecisionSpec",
     "__version__",
@@ -65,9 +74,12 @@ __all__ = [
     "estimate_kv_cache_memory",
     "estimate_max_concurrency",
     "estimate_max_context_length",
+    "estimate_tensor_parallel_capacity",
+    "estimate_tp_max_concurrency",
     "estimate_weight_memory",
     "gb_to_bytes",
     "gib_to_bytes",
     "resolve_kv_cache_bytes_per_element",
+    "resolve_kv_sharding",
     "resolve_weight_precision",
 ]
